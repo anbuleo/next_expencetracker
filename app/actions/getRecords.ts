@@ -30,9 +30,10 @@ async function getRecords(): Promise<{ records?: Record[]; error?: string }> {
     });
 
     return { records };
-  } catch (error: any) {
-    console.error('Error fetching records:', error.message, error.stack);
-    return { error: 'Database error' };
+  } catch (error: unknown) {
+    const errMsg = error instanceof Error ? error.message : 'Database error';
+    console.error('Error fetching records:', errMsg);
+    return { error: errMsg };
   }
 }
 

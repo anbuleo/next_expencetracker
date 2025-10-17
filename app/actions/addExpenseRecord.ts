@@ -2,7 +2,6 @@
 import { auth } from '@clerk/nextjs/server';
 import { db } from '@/lib/db';
 import { revalidatePath } from 'next/cache';
-import { Record } from '@/types/Record';
 
 interface RecordData {
   text: string;

@@ -1,6 +1,5 @@
 'use server';
 import { db } from '@/lib/db';
-import { Record } from '@/types/Record';
 import { auth } from '@clerk/nextjs/server';
 
 async function getBestWorstExpense(): Promise<{

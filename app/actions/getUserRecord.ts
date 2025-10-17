@@ -36,9 +36,10 @@ async function getUserRecord(): Promise<{
     const daysWithRecords = records.filter((record) => record.amount > 0).length;
 
     return { record, daysWithRecords };
-  } catch (error: any) {
-    console.error('Error fetching user record:', error.message, error.stack);
-    return { error: 'Database error' };
+  } catch (error: unknown) {
+    const errMsg = error instanceof Error ? error.message : 'Database error';
+    console.error('Error fetching user record:', errMsg);
+    return { error: errMsg };
   }
 }
 
