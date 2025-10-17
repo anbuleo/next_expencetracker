@@ -1,0 +1,44 @@
+'use server';
+import { db } from '@/lib/db';
+import { auth } from '@clerk/nextjs/server';
+
+async function getUserRecord(): Promise<{
+  record?: number;
+  daysWithRecords?: number;
+  error?: string;
+}> {
+  const { userId: clerkUserId } = await auth();
+
+  if (!clerkUserId) {
+    return { error: 'User not found' };
+  }
+
+  try {
+    // Find your app user by Clerk user ID
+    const user = await db.user.findUnique({
+      where: { clerkUserId },
+    });
+
+    if (!user) {
+      return { error: 'User not found in database' };
+    }
+
+    // Now fetch records using your internal user UUID
+    const records = await db.record.findMany({
+      where: { userId: user.id },
+    });
+
+    // Total expense amount
+    const record = records.reduce((sum, record) => sum + record.amount, 0);
+
+    // Count days with nonzero expenses
+    const daysWithRecords = records.filter((record) => record.amount > 0).length;
+
+    return { record, daysWithRecords };
+  } catch (error: any) {
+    console.error('Error fetching user record:', error.message, error.stack);
+    return { error: 'Database error' };
+  }
+}
+
+export default getUserRecord;
