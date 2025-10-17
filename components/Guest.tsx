@@ -189,12 +189,12 @@ const Guest = () => {
                 <div className='flex items-center gap-3 mb-4'>
                   <div className='w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-br from-orange-600 via-orange-500 to-orange-500 rounded-full flex items-center justify-center shadow-lg'>
                     <span className='text-white text-xs sm:text-sm font-bold'>
-                      S
+                      L
                     </span>
                   </div>
                   <div>
                     <div className='font-bold text-gray-900 dark:text-gray-100 text-sm sm:text-base'>
-                      Sarah L.
+                      leo.
                     </div>
                     <div className='text-xs sm:text-sm text-gray-500 dark:text-gray-400'>
                       Verified User
@@ -247,12 +247,12 @@ const Guest = () => {
                 <div className='flex items-center gap-3 mb-4'>
                   <div className='w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-br from-orange-500 via-orange-500 to-orange-500 rounded-full flex items-center justify-center shadow-lg'>
                     <span className='text-white text-xs sm:text-sm font-bold'>
-                      E
+                      A
                     </span>
                   </div>
                   <div>
                     <div className='font-bold text-gray-900 dark:text-gray-100 text-sm sm:text-base'>
-                      Emily R.
+                      ALex R.
                     </div>
                     <div className='text-xs sm:text-sm text-gray-500 dark:text-gray-400'>
                       Verified User
