@@ -5,27 +5,15 @@ import { Record } from '@/types/Record';
 
 async function getRecords(): Promise<{ records?: Record[]; error?: string }> {
   const { userId: clerkUserId } = await auth();
-
-  if (!clerkUserId) {
-    return { error: 'User not found' };
-  }
+  if (!clerkUserId) return { error: 'User not found' };
 
   try {
-    // Find the app user that maps to the Clerk user
-    const user = await db.user.findUnique({
-      where: { clerkUserId },
-    });
+    const user = await db.user.findUnique({ where: { clerkUserId } });
+    if (!user) return { error: 'User not found in database' };
 
-    if (!user) {
-      return { error: 'User not found in database' };
-    }
-
-    // Fetch only that user's records
     const records: Record[] = await db.record.findMany({
-      where: { userId: user.id }, // ✅ correct UUID
-      orderBy: {
-        date: 'desc',
-      },
+      where: { userId: user.id },
+      orderBy: { date: 'desc' },
       take: 10,
     });
 

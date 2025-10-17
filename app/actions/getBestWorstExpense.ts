@@ -9,38 +9,23 @@ async function getBestWorstExpense(): Promise<{
 }> {
   const { userId: clerkUserId } = await auth();
 
-  if (!clerkUserId) {
-    return { error: 'User not found' };
-  }
+  if (!clerkUserId) return { error: 'User not found' };
 
   try {
-    // Find your actual app user
-    const user = await db.user.findUnique({
-      where: { clerkUserId },
-    });
+    const user = await db.user.findUnique({ where: { clerkUserId } });
+    if (!user) return { error: 'User not found in database' };
 
-    if (!user) {
-      return { error: 'User not found in database' };
-    }
-
-    // Fetch all records for the authenticated user
     const records = await db.record.findMany({
-      where: { userId: user.id }, // ✅ internal UUID
+      where: { userId: user.id },
       select: { amount: true },
     });
 
-    if (records.length === 0) {
-      return { bestExpense: 0, worstExpense: 0 };
-    }
+    if (records.length === 0) return { bestExpense: 0, worstExpense: 0 };
 
-    const amounts = records.map((record) => record.amount);
-
-    const bestExpense = Math.max(...amounts);
-    const worstExpense = Math.min(...amounts);
-
-    return { bestExpense, worstExpense };
+    const amounts = records.map((r) => r.amount);
+    return { bestExpense: Math.max(...amounts), worstExpense: Math.min(...amounts) };
   } catch (error: unknown) {
-    const errMsg = error instanceof Error ? error.message : 'An unexpected error occurred';
+    const errMsg = error instanceof Error ? error.message : 'Database error';
     console.error('Error fetching expense amounts:', errMsg);
     return { error: errMsg };
   }

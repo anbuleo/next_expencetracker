@@ -9,31 +9,16 @@ async function getUserRecord(): Promise<{
   error?: string;
 }> {
   const { userId: clerkUserId } = await auth();
-
-  if (!clerkUserId) {
-    return { error: 'User not found' };
-  }
+  if (!clerkUserId) return { error: 'User not found' };
 
   try {
-    // Find your app user by Clerk user ID
-    const user = await db.user.findUnique({
-      where: { clerkUserId },
-    });
+    const user = await db.user.findUnique({ where: { clerkUserId } });
+    if (!user) return { error: 'User not found in database' };
 
-    if (!user) {
-      return { error: 'User not found in database' };
-    }
+    const records: Record[] = await db.record.findMany({ where: { userId: user.id } });
 
-    // Now fetch records using your internal user UUID
-    const records: Record[] = await db.record.findMany({
-      where: { userId: user.id },
-    });
-
-    // Total expense amount
-    const record = records.reduce((sum, record) => sum + record.amount, 0);
-
-    // Count days with nonzero expenses
-    const daysWithRecords = records.filter((record) => record.amount > 0).length;
+    const record = records.reduce((sum, r) => sum + r.amount, 0);
+    const daysWithRecords = records.filter((r) => r.amount > 0).length;
 
     return { record, daysWithRecords };
   } catch (error: unknown) {

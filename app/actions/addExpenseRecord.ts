@@ -63,7 +63,6 @@ async function addExpenseRecord(formData: FormData): Promise<RecordResult> {
     };
 
     revalidatePath('/');
-    console.log('Expense record added successfully!');
     return { data: recordData };
   } catch (error: unknown) {
     const errMsg = error instanceof Error ? error.message : 'An unexpected error occurred';
