@@ -21,7 +21,7 @@ async function getRecords(): Promise<{ records?: Record[]; error?: string }> {
     }
 
     // Fetch only that user's records
-    const records = await db.record.findMany({
+    const records: Record[] = await db.record.findMany({
       where: { userId: user.id }, // ✅ correct UUID
       orderBy: {
         date: 'desc',

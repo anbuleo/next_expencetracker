@@ -1,6 +1,7 @@
 'use server';
 import { db } from '@/lib/db';
 import { auth } from '@clerk/nextjs/server';
+import { Record } from '@/types/Record';
 
 async function getUserRecord(): Promise<{
   record?: number;
@@ -24,7 +25,7 @@ async function getUserRecord(): Promise<{
     }
 
     // Now fetch records using your internal user UUID
-    const records = await db.record.findMany({
+    const records: Record[] = await db.record.findMany({
       where: { userId: user.id },
     });
 

@@ -2,6 +2,7 @@
 import { auth } from '@clerk/nextjs/server';
 import { db } from '@/lib/db';
 import { revalidatePath } from 'next/cache';
+import { Record } from '@/types/Record';
 
 interface RecordData {
   text: string;
@@ -28,11 +29,11 @@ async function addExpenseRecord(formData: FormData): Promise<RecordResult> {
   const text = textValue.toString();
   const amount = parseFloat(amountValue.toString());
   const category = categoryValue.toString();
-  let date: string;
 
+  let date: string;
   try {
     const [year, month, day] = dateValue.toString().split('-');
-    const dateObj = new Date(Date.UTC(parseInt(year), parseInt(month) - 1, parseInt(day), 12, 0, 0));
+    const dateObj = new Date(Date.UTC(parseInt(year), parseInt(month) - 1, parseInt(day), 12));
     date = dateObj.toISOString();
   } catch {
     return { error: 'Invalid date format' };
@@ -41,7 +42,6 @@ async function addExpenseRecord(formData: FormData): Promise<RecordResult> {
   const { userId: clerkUserId } = await auth();
   if (!clerkUserId) return { error: 'User not found' };
 
-  // find your actual user in DB
   const user = await db.user.findUnique({ where: { clerkUserId } });
   if (!user) return { error: 'User not found in database' };
 
@@ -52,7 +52,7 @@ async function addExpenseRecord(formData: FormData): Promise<RecordResult> {
         amount,
         category,
         date,
-        userId: user.id, // ✅ correct reference
+        userId: user.id,
       },
     });
 
@@ -66,9 +66,10 @@ async function addExpenseRecord(formData: FormData): Promise<RecordResult> {
     revalidatePath('/');
     console.log('Expense record added successfully!');
     return { data: recordData };
-  } catch (error: any) {
-    console.error('Error adding expense record:', error.message, error.stack);
-    return { error: error.message || 'An unexpected error occurred while adding the expense record.' };
+  } catch (error: unknown) {
+    const errMsg = error instanceof Error ? error.message : 'An unexpected error occurred';
+    console.error('Error adding expense record:', errMsg);
+    return { error: errMsg };
   }
 }
 

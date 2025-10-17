@@ -1,5 +1,6 @@
 'use server';
 import { db } from '@/lib/db';
+import { Record } from '@/types/Record';
 import { auth } from '@clerk/nextjs/server';
 
 async function getBestWorstExpense(): Promise<{
@@ -25,7 +26,7 @@ async function getBestWorstExpense(): Promise<{
 
     // Fetch all records for the authenticated user
     const records = await db.record.findMany({
-      where: { userId: user.id }, // ✅ use internal UUID
+      where: { userId: user.id }, // ✅ internal UUID
       select: { amount: true },
     });
 
@@ -39,9 +40,10 @@ async function getBestWorstExpense(): Promise<{
     const worstExpense = Math.min(...amounts);
 
     return { bestExpense, worstExpense };
-  } catch (error: any) {
-    console.error('Error fetching expense amounts:', error.message, error.stack);
-    return { error: 'Database error' };
+  } catch (error: unknown) {
+    const errMsg = error instanceof Error ? error.message : 'An unexpected error occurred';
+    console.error('Error fetching expense amounts:', errMsg);
+    return { error: errMsg };
   }
 }
 
